@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Minus, Plus } from 'lucide-react';
 import type { Map as MlMap } from 'maplibre-gl';
 import { createMapCameraControls, type CameraMove } from '@/lib/map-camera-controls';
+import TempLayer from '@/components/TempLayer';
 
 interface MapControlsProps {
   mapRef: React.RefObject<MlMap | null>;
@@ -43,6 +44,7 @@ export default function MapControls({ mapRef, onInteract }: MapControlsProps) {
   const press = useCallback((move: CameraMove) => controller.current?.press(move), []);
   const release = useCallback(() => controller.current?.release(), []);
   return (
+    <>
     <motion.div initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, delay: 0.4 }}
       className="absolute right-2 bottom-[112px] md:bottom-12 z-[240] pointer-events-auto" data-map-controls>
@@ -63,6 +65,8 @@ export default function MapControls({ mapRef, onInteract }: MapControlsProps) {
         </div>
       </div>
     </motion.div>
+    <TempLayer mapRef={mapRef} />
+    </>
   );
 }
 

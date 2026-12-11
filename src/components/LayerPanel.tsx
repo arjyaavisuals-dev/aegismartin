@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import StyleStudio from './StyleStudio';
 import { TERRAIN_MIN_ZOOM, type TerrainStatus } from '@/lib/map-terrain';
+import { onTemperatureOffRequest, publishTemperatureLayer } from '@/lib/temperature-bridge';
 
 interface LayerPanelProps {
   data: any;
@@ -63,6 +64,7 @@ const LAYER_GROUPS: LayerGroupDef[] = [
       { key: 'wind_particles', label: 'Particles', description: 'The classic look · coloured by speed', dataKey: '', parent: 'wind' },
       { key: 'rain', label: 'Rain', description: 'RainViewer radar · every 10 min', dataKey: '' },
       { key: 'rain_controls', label: 'Time Controls', description: 'Last 2 hours · loop', dataKey: '', parent: 'rain' },
+      { key: 'temperature', label: 'Temperature', description: 'Open-Meteo · air temp · 2 m · 3-hourly', dataKey: '' },
     ],
   },
   {
@@ -232,6 +234,15 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [pinnedGroup]);
+
+  /* The Temperature layer draws from a component beside the map controls, not
+     from here: tell it when its toggle changes, and hear its power button. */
+  const temperatureOn = !!activeLayers.temperature;
+  useEffect(() => { publishTemperatureLayer(temperatureOn); }, [temperatureOn]);
+  useEffect(
+    () => onTemperatureOffRequest(() => setActiveLayers((prev: any) => (prev.temperature ? { ...prev, temperature: false } : prev))),
+    [setActiveLayers],
+  );
 
   const toggle = (key: string) => {
     if ((key === 'terrain_elevation' || key === 'terrain_3d') && !activeLayers[key]) on3DModeSelected?.();
