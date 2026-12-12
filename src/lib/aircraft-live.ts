@@ -88,12 +88,13 @@ export function travel(lat: number, lng: number, deg: number, distM: number): { 
 
 /**
  * The aircraft at `ms`, moved on from its fix along its track. A fix older
- * than MAX_DEAD_RECKON_S is held where it was reported rather than moved on
- * into a guess; an aircraft on the ground is not moved at all.
+ * than `maxS` (MAX_DEAD_RECKON_S unless told otherwise) is held where it was
+ * reported rather than moved on into a guess; an aircraft on the ground is not
+ * moved at all.
  */
-export function deadReckon(fix: LiveFix, ms: number): AircraftState {
+export function deadReckon(fix: LiveFix, ms: number, maxS: number = MAX_DEAD_RECKON_S): AircraftState {
   const ageS = Math.max(0, (ms - fix.at) / 1000);
-  const dt = Math.min(ageS, MAX_DEAD_RECKON_S);
+  const dt = Math.min(ageS, maxS);
   let { lat, lng } = fix;
   let altFt = fix.altFt;
   if (!fix.onGround && isNum(fix.gsKt) && isNum(fix.trackDeg) && fix.gsKt > 0) {

@@ -6,10 +6,11 @@ export const dynamic = 'force-dynamic';
 /**
  * OSIRIS — one aircraft's latest position.
  *
- * The flights layer is a snapshot taken every few minutes; this answers for a
- * single aircraft the operator has selected, so its card can follow it live.
- * adsb.lol is asked first and adsb.fi second. Neither sends CORS headers, so
- * the page cannot ask them itself.
+ * The flights layer is a snapshot taken every couple of minutes; this answers
+ * for a single aircraft the operator has selected, so its card can follow it
+ * live. adsb.fi is asked first and adsb.lol second: adsb.lol has been seen
+ * answering with no aircraft at all, so it is only a second opinion. Neither
+ * sends CORS headers, so the page cannot ask them itself.
  *
  * Several visitors following the same aircraft share one answer for five
  * seconds, and all requests together are held to a few a second, so a busy
@@ -23,13 +24,18 @@ const RATE_PER_S = 3;
 const BURST = 6;
 /** adsb.fi soft-throttles above about one request a second (it answers with an empty list). */
 const ADSBFI_GAP_MS = 1_100;
+/** Longest a lookup queues behind others for adsb.fi before going straight to adsb.lol. */
+const ADSBFI_MAX_WAIT_MS = 3_000;
 const UA = 'OSIRIS/1.0 (+https://osirisai.live)';
 
 const cache = new Map<string, { at: number; fix: LiveFix | null }>();
 const inflight = new Map<string, Promise<LiveFix | null>>();
 let tokens = BURST;
 let refilledAt = Date.now();
+/** When the last adsb.fi request was, or is queued to be, sent. */
 let adsbFiAt = 0;
+
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 function takeToken(now: number): boolean {
   tokens = Math.min(BURST, tokens + ((now - refilledAt) / 1000) * RATE_PER_S);
@@ -87,21 +93,28 @@ export function fixFromReadsb(a: ReadsbAircraft, now: number, source: string): L
 async function ask(url: string, source: string): Promise<LiveFix | null> {
   const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(6_000), cache: 'no-store' });
   if (!res.ok) throw new Error(`${source} ${res.status}`);
-  const body = (await res.json()) as { ac?: ReadsbAircraft[] };
-  const a = body.ac?.[0];
+  const body = (await res.json()) as { ac?: ReadsbAircraft[]; aircraft?: ReadsbAircraft[] };
+  const a = (body.ac ?? body.aircraft)?.[0];
   return a ? fixFromReadsb(a, Date.now(), source) : null;
 }
 
 async function lookup(hex: string): Promise<LiveFix | null> {
   let fix: LiveFix | null = null;
-  try { fix = await ask(`https://api.adsb.lol/v2/hex/${hex}`, 'adsb.lol'); } catch { /* try the next */ }
-  // Only a current position from the first answers outright; an old last-known
+
+  // adsb.fi first. It allows about one request a second, so lookups queue
+  // behind each other for it; one that would wait too long skips ahead.
+  const wait = Math.max(0, adsbFiAt + ADSBFI_GAP_MS - Date.now());
+  if (wait <= ADSBFI_MAX_WAIT_MS) {
+    adsbFiAt = Date.now() + wait;
+    if (wait > 0) await sleep(wait);
+    try { fix = await ask(`https://opendata.adsb.fi/api/v2/hex/${hex}`, 'adsb.fi'); } catch { /* try the next */ }
+  }
+
+  // Only a current position from the first answers outright; a missing or old
   // one is worth a second opinion.
-  const now = Date.now();
-  if ((!fix || now - fix.at > 60_000) && now - adsbFiAt >= ADSBFI_GAP_MS) {
-    adsbFiAt = now;
+  if (!fix || Date.now() - fix.at > 60_000) {
     try {
-      const other = await ask(`https://opendata.adsb.fi/api/v2/hex/${hex}`, 'adsb.fi');
+      const other = await ask(`https://api.adsb.lol/v2/hex/${hex}`, 'adsb.lol');
       if (other && (!fix || other.at > fix.at)) fix = other;
     } catch { /* keep what we have */ }
   }
