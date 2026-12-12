@@ -5,8 +5,11 @@
  * airliner silhouette. The map registers and recolours that image by id, so
  * the swap happens here, as the image is handed to MapLibre, and OsirisMap.tsx
  * does not need to change. Private, jet and military icons are untouched.
+ *
+ * Also loads the flight glide, which moves aircraft smoothly between updates.
  */
 import * as maplibregl from 'maplibre-gl';
+import './lib/flight-glide';
 
 const TARGET_ID = 'plane-cyan';
 const SIZE = 56; // drawn at pixelRatio 2, so it shows at 28 CSS px
