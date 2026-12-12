@@ -65,6 +65,8 @@ const BUSY_MS = 15_000;
 const NONE_MS = 30_000;
 /** A fix older than this is no longer called live. */
 const LIVE_WITHIN_S = 60;
+/** With no live fix yet, the feed's position is moved on for this long before it is held. */
+const FEED_DEAD_RECKON_S = 240;
 
 const EMERGENCY: Record<string, string> = { '7500': 'HIJACK', '7600': 'RADIO FAILURE', '7700': 'EMERGENCY' };
 
@@ -118,12 +120,17 @@ export default function AircraftCard({ ac, onClose, onMap }: {
   onMap?: (s: AircraftMapState) => void;
 }) {
   const accent = colorSafe(ac.color);
-  // A feed position of unknown age is shown where it is, not moved on as if it were fresh.
-  const first = useMemo(() => fixFromFeed({ ...ac.feed, icao24: ac.icao24, callsign: ac.callsign }, ac.feedAt ?? 0), [ac]);
+  // The map gives no time for the feed's position. It is the position the plane
+  // had on screen when it was clicked, which the flights route and the map's
+  // glide have already brought up to date, so it counts as fresh from the
+  // moment the card opens and the aircraft moves on at once instead of waiting
+  // for a live fix.
+  const [openedAt] = useState(() => Date.now());
+  const first = useMemo(() => fixFromFeed({ ...ac.feed, icao24: ac.icao24, callsign: ac.callsign }, ac.feedAt ?? openedAt), [ac, openedAt]);
   const { fix, missing } = useLiveFix(ac.icao24, first);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
-  const s: AircraftState = deadReckon(fix, now);
+  const s: AircraftState = deadReckon(fix, now, fix.source === 'feed' ? FEED_DEAD_RECKON_S : undefined);
 
   // Who it is: registration, type and operator.
   const [identity, setIdentity] = useState<Identity | null | 'none'>(null);
