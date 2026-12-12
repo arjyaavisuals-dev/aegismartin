@@ -32,9 +32,8 @@
 .logo {
   display: block;
   width: 44px;
-  height: auto;
-  overflow: visible;
-  color: #00d4ff;
+  height: 34px;
+  object-fit: contain;
   filter: drop-shadow(0 0 12px rgba(0, 246, 255, 0.5));
 }
 
@@ -52,6 +51,7 @@
 @media (max-width: 767px) {
   .logo {
     width: 58px;
+    height: 45px;
   }
 
   .title span,
