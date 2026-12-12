@@ -1708,7 +1708,7 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
         ],
         list: { heading: 'Headlines that mention it', items: headlines.map(h => ({ text: h.title || '', href: h.url, meta: [h.source, relativeTime(h.published)].filter(Boolean).join(' · ') })) },
         note: count > 0 ? 'Zone and severity are kept by hand; the headlines are live.' : 'Zone and severity are kept by hand.',
-        source: 'OSIRIS watch list',
+        source: 'AEGIS MARTIN watch list',
         coords,
         actions: [{ label: 'Live map', href: p.sourceUrl }],
       }));
@@ -1741,9 +1741,9 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
             { label: 'From', value: p.fromName || 'Origin' },
             { label: 'To', value: p.toName || 'Destination' },
             { label: 'Domain', value: p.domain === 'SEA' ? 'Sea' : p.domain === 'AIR' ? 'Air' : 'Intelligence' },
-            { label: 'Source', value: p.source || 'OSIRIS' },
+            { label: 'Source', value: p.source || 'AEGIS MARTIN' },
           ],
-          source: 'OSIRIS SDK',
+          source: 'AEGIS MARTIN SDK',
           coords: [coords.lng, coords.lat],
           actions: [{ label: 'Open source', href: srcUrl }],
         }));
@@ -1813,7 +1813,7 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
           { label: 'Network', value: known(p.as), wide: true },
           { label: 'Type', value: self || ble ? '' : titleCase(String(p.type || '').replace(/_/g, ' ')) },
         ],
-        source: ble ? 'Bluetooth scan' : 'OSIRIS Recon',
+        source: ble ? 'Bluetooth scan' : 'AEGIS MARTIN Recon',
         coords,
         actions: isIp ? [{ label: 'Shodan host', href: `https://www.shodan.io/host/${encodeURIComponent(p.id)}` }] : [],
       }));
@@ -1837,7 +1837,7 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
           { label: 'Active threats', value: String(activeThreats.length), tone: activeThreats.length ? riskTone : undefined },
         ],
         list: { heading: 'Active threats', items: activeThreats.map(t => ({ text: String(t) })) },
-        source: 'OSIRIS supply chain',
+        source: 'AEGIS MARTIN supply chain',
         coords,
         actions: [satelliteView(coords[0], coords[1])],
       }));
@@ -2081,7 +2081,7 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
         facts: [
           { label: 'Owner / operator', value: p.owner ? String(p.owner) : '', wide: true },
         ],
-        source: 'OSIRIS nuclear register',
+        source: 'AEGIS MARTIN nuclear register',
         coords,
         actions: [{ label: 'Reference', href: p.sourceUrl }, satelliteView(coords[0], coords[1], 14)],
       }));
@@ -2147,7 +2147,7 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
           { label: 'Risk', value: titleCase(p.risk || 'unknown'), tone: riskTone },
         ],
         facts: [{ label: 'Role', value: share ? '' : shareText, wide: true }],
-        source: ais ? 'OSIRIS · live AIS' : 'OSIRIS',
+        source: ais ? 'AEGIS MARTIN · live AIS' : 'AEGIS MARTIN',
         coords,
         actions: [satelliteView(coords[0], coords[1], 9)],
       }));

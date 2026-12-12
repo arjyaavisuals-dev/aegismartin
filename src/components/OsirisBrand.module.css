@@ -1,0 +1,61 @@
+.brand {
+  position: relative;
+  width: fit-content;
+  user-select: none;
+}
+
+.glow {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  width: 200px;
+  height: 80px;
+  background: radial-gradient(ellipse, rgba(0, 212, 255, 0.15) 0%, transparent 70%);
+  filter: blur(20px);
+  opacity: 0.6;
+}
+
+.title {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 6px;
+  color: #e8eaed;
+  text-shadow: 0 0 30px rgba(0, 212, 255, 0.4);
+}
+
+.logo {
+  display: block;
+  width: 44px;
+  height: auto;
+  overflow: visible;
+  color: #00d4ff;
+  filter: drop-shadow(0 0 12px rgba(0, 246, 255, 0.5));
+}
+
+.subtitle {
+  position: relative;
+  margin-top: 6px;
+  font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(232, 234, 237, 0.58);
+}
+
+/* Phones show the logo only, as the reference does. */
+@media (max-width: 767px) {
+  .logo {
+    width: 58px;
+  }
+
+  .title span,
+  .subtitle {
+    display: none;
+  }
+}
